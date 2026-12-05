@@ -55,20 +55,43 @@ describe("trip draw state", () => {
     expect(result.error).toBe("请至少选择一个省份。");
     expect(result.state.phase).toBe("selecting");
   });
+  it("moves direct-administered municipalities straight to final", () => {
+    const municipalities = [
+      ["110000", "北京市"],
+      ["120000", "天津市"],
+      ["310000", "上海市"],
+      ["500000", "重庆市"],
+    ] as const;
+
+    for (const [provinceCode, cityName] of municipalities) {
+      const initial = setTripScope(
+        createInitialTripState(),
+        "provinces",
+        [provinceCode],
+      );
+      const result = drawCity(initial.state, firstIndex);
+
+      expect(result.state.phase).toBe("final");
+      expect(result.state.city?.name).toBe(cityName);
+      expect(result.state.county).toBeUndefined();
+      expect(drawCounty(result.state, firstIndex).error).toBeTruthy();
+      expect(parseTripState(result.state)).toEqual(result.state);
+    }
+  });
   it("draws a city and then a county", () => {
-    const initial = setTripScope(createInitialTripState(), "provinces", ["110000"]);
+    const initial = setTripScope(createInitialTripState(), "provinces", ["130000"]);
     const cityResult = drawCity(initial.state, firstIndex);
     const countyResult = drawCounty(cityResult.state, firstIndex);
 
     expect(cityResult.state.phase).toBe("city-result");
-    expect(cityResult.state.city?.name).toBe("北京市");
+    expect(cityResult.state.city?.name).toBe("石家庄市");
     expect(countyResult.state.phase).toBe("county-result");
-    expect(countyResult.state.county?.name).toBe("东城区");
+    expect(countyResult.state.county?.name).toBe("长安区");
     expect(countyResult.state.revision).toBe(3);
   });
 
   it("allows one undo for each draw level", () => {
-    const initial = setTripScope(createInitialTripState(), "provinces", ["110000"]);
+    const initial = setTripScope(createInitialTripState(), "provinces", ["130000"]);
     const cityResult = drawCity(initial.state, firstIndex);
     const undoCityResult = undoCity(cityResult.state);
 
@@ -88,7 +111,7 @@ describe("trip draw state", () => {
   });
 
   it("finishes from either the city or county result", () => {
-    const initial = setTripScope(createInitialTripState(), "provinces", ["110000"]);
+    const initial = setTripScope(createInitialTripState(), "provinces", ["130000"]);
     const cityResult = drawCity(initial.state, firstIndex);
 
     expect(finishTrip(cityResult.state).state.phase).toBe("final");
@@ -100,7 +123,7 @@ describe("trip draw state", () => {
   });
 
   it("round-trips a valid trip snapshot", () => {
-    const initial = setTripScope(createInitialTripState(), "provinces", ["110000"]);
+    const initial = setTripScope(createInitialTripState(), "provinces", ["130000"]);
     const result = drawCity(initial.state, firstIndex);
     const parsed = parseTripState(result.state);
 

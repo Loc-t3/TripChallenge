@@ -2,6 +2,7 @@ import {
   CHINA_PROVINCES,
   getCity,
   getCityCandidates,
+  isMunicipalityCity,
   type CityOption,
   type CountyOption,
 } from "./regions";
@@ -122,12 +123,13 @@ export function drawCity(
   }
 
   const city = candidates[randomIndex(candidates.length)];
+  const directToFinal = isMunicipalityCity(city);
 
   return {
     state: {
       ...state,
       revision: nextRevision(state),
-      phase: "city-result",
+      phase: directToFinal ? "final" : "city-result",
       city,
       county: undefined,
     },

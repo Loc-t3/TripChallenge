@@ -113,7 +113,6 @@ function finishTrip() {
           {{ isSelecting ? "先把范围画出来。" : trip.city?.name }}
         </h2>
       </div>
-      <span class="planner-role">{{ isHost ? "房主操作" : "实时观看" }}</span>
     </div>
 
     <div v-if="isSelecting" class="scope-controls">
@@ -146,7 +145,7 @@ function finishTrip() {
             ? "从全国所有可抽取城市中随机选择。"
             : selectedProvinceCount > 0
               ? `已选择 ${selectedProvinceCount} 个省份，城市将在这些省份中随机产生。`
-              : "点击地图上的省份，或使用下方省份按钮进行多选。"
+              : "点击地图上的省份进行多选。"
         }}
       </p>
 
@@ -163,14 +162,22 @@ function finishTrip() {
       </div>
     </div>
 
-    <ChinaProvinceMap
-      :provinces="CHINA_PROVINCES"
-      :selected-province-codes="selectedProvinceCodes"
-      :nationwide="trip.scope.mode === 'nationwide'"
-      :interactive="mapInteractive"
-      @toggle-province="toggleProvince"
-    />
+    <div class="planner-map-layout">
+      <div class="planner-map-column">
+        <ChinaProvinceMap
+          :provinces="CHINA_PROVINCES"
+          :selected-province-codes="selectedProvinceCodes"
+          :nationwide="trip.scope.mode === 'nationwide'"
+          :interactive="mapInteractive"
+          :active-province-code="trip.city?.provinceCode"
+          @toggle-province="toggleProvince"
+        />
+      </div>
 
+      <aside class="planner-sidebar">
+        <slot name="sidebar" />
+      </aside>
+    </div>
     <div v-if="isSelecting" class="planner-actions">
       <template v-if="isHost">
         <button
@@ -192,9 +199,8 @@ function finishTrip() {
       aria-live="polite"
     >
       <div class="draw-result-heading">
-        <p class="card-kicker">城市已抽出</p>
+        <p class="card-kicker">{{ trip.city.provinceName }} - {{ trip.city.name }}</p>
         <h3>{{ trip.city.name }}</h3>
-        <p>{{ trip.city.provinceName }} · 下辖 {{ cityCounties.length }} 个县区</p>
       </div>
 
       <div class="county-heading">

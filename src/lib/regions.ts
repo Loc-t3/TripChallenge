@@ -20,6 +20,20 @@ export interface CityOption {
   counties: CountyOption[];
 }
 
+export const MUNICIPALITY_PROVINCE_CODES = new Set([
+  "110000",
+  "120000",
+  "310000",
+  "500000",
+]);
+
+export function isMunicipalityCity(city: CityOption): boolean {
+  return (
+    MUNICIPALITY_PROVINCE_CODES.has(city.provinceCode) &&
+    city.code === city.provinceCode
+  );
+}
+
 export interface ProvinceOption {
   code: string;
   name: string;

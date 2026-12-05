@@ -18,6 +18,7 @@ const props = defineProps<{
   selectedProvinceCodes: string[];
   nationwide: boolean;
   interactive: boolean;
+  activeProvinceCode?: string;
 }>();
 
 const emit = defineEmits<{
@@ -41,9 +42,17 @@ const selectedNames = computed(() => {
   );
 });
 
+const activeProvinceName = computed(() =>
+  props.provinces.find((province) => province.code === props.activeProvinceCode)?.name,
+);
+
 const mapDescription = computed(() => {
+  const resultText = activeProvinceName.value
+    ? `当前抽中省份：${activeProvinceName.value}。`
+    : "";
+
   if (props.nationwide) {
-    return "中国地图，当前选择全国范围，全部省级区域高亮。";
+    return `中国地图，当前选择全国范围，全部省级区域高亮。${resultText}`;
   }
 
   const names = props.provinces
@@ -51,8 +60,8 @@ const mapDescription = computed(() => {
     .map((province) => province.name);
 
   return names.length > 0
-    ? `中国地图，已选择：${names.join("、")}。`
-    : "中国地图，当前尚未选择省份。";
+    ? `中国地图，已选择：${names.join("、")}。${resultText}`
+    : `中国地图，当前尚未选择省份。${resultText}`;
 });
 
 function renderChart() {
@@ -77,8 +86,8 @@ function renderChart() {
           type: "map",
           map: "trip-china",
           roam: false,
-          layoutCenter: ["50%", "51%"],
-          layoutSize: "108%",
+          layoutCenter: ["50%", "50%"],
+          layoutSize: "96%",
           selectedMode: false,
           label: {
             show: false,
@@ -103,12 +112,18 @@ function renderChart() {
           },
           data: props.provinces.map((province) => {
             const selected = selectedNames.value.has(province.name);
+            const active = province.code === props.activeProvinceCode;
 
             return {
               name: province.name,
               itemStyle: {
-                areaColor: selected ? "#4f8f6f" : "#e5dfd1",
+                areaColor: active ? "#b9783f" : selected ? "#4f8f6f" : "#e5dfd1",
                 borderColor: "#f7f2e8",
+              },
+              label: {
+                show: active,
+                color: "#fffaf1",
+                fontSize: 11,
               },
             };
           }),
@@ -130,13 +145,6 @@ function handleMapClick(params: { name?: string }) {
   }
 }
 
-function toggleProvince(province: ProvinceOption) {
-  if (!props.interactive || props.nationwide) {
-    return;
-  }
-  emit("toggle-province", province.code);
-}
-
 onMounted(async () => {
   await nextTick();
   if (!chartElement.value) {
@@ -152,7 +160,11 @@ onMounted(async () => {
 });
 
 watch(
-  () => [props.nationwide, props.selectedProvinceCodes.join(",")],
+  () => [
+    props.nationwide,
+    props.selectedProvinceCodes.join(","),
+    props.activeProvinceCode,
+  ],
   () => renderChart(),
 );
 
@@ -171,29 +183,5 @@ onBeforeUnmount(() => {
       role="img"
       :aria-label="mapDescription"
     ></div>
-
-    <div class="province-picker">
-      <div class="province-picker-heading">
-        <span class="card-kicker">省级范围</span>
-        <span class="province-picker-hint">
-          {{ nationwide ? "全国范围" : interactive ? "点击地图或按钮选择" : "房主正在选择" }}
-        </span>
-      </div>
-
-      <div class="province-chip-grid" role="group" aria-label="省份选择">
-        <button
-          v-for="province in provinces"
-          :key="province.code"
-          class="province-chip"
-          :class="{ 'is-selected': selectedNames.has(province.name) }"
-          type="button"
-          :disabled="!interactive || nationwide"
-          :aria-pressed="selectedNames.has(province.name)"
-          @click="toggleProvince(province)"
-        >
-          {{ province.name }}
-        </button>
-      </div>
-    </div>
   </div>
 </template>
