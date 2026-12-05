@@ -4,6 +4,7 @@
 - 状态：已实现，待合并
 - 更新时间：2026-12-05
 - 功能分支：`codex/map-draw-flow`
+- 需求文档：[stage-2-map-draw-requirements.md](./stage-2-map-draw-requirements.md)
 
 ## 1. 阶段目标
 

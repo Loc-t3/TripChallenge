@@ -5,6 +5,7 @@
 ## 项目文档
 
 - [第一阶段实现文档](docs/stage-1-implementation.md)
+- [第二阶段需求文档](docs/stage-2-map-draw-requirements.md)
 - [第二阶段实现文档](docs/stage-2-map-draw.md)
 
 ## 当前功能
