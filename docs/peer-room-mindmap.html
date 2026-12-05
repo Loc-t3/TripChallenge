@@ -1,0 +1,457 @@
+<section id="peer-room-mindmap" class="peer-room-mindmap" aria-labelledby="peer-room-mindmap-title">
+  <style>
+    #peer-room-mindmap {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      flex-direction: column;
+      gap: calc(var(--font-size-base) * 1);
+      color: var(--foreground);
+    }
+
+    #peer-room-mindmap .mindmap-heading {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--font-size-base) * 0.25);
+    }
+
+    #peer-room-mindmap .mindmap-canvas {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--font-size-base) * 1);
+      padding-top: calc(var(--font-size-base) * 0.25);
+    }
+
+    #peer-room-mindmap .mindmap-root {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(var(--font-size-base) * 0.35);
+      text-align: center;
+      background: var(--background);
+    }
+
+    #peer-room-mindmap .mindmap-root::after {
+      width: 1px;
+      height: calc(var(--font-size-base) * 1.25);
+      background: var(--border);
+      content: "";
+      pointer-events: none;
+    }
+
+    #peer-room-mindmap .mindmap-branches {
+      width: 100%;
+    }
+
+    #peer-room-mindmap .mindmap-branches .btn {
+      min-height: 48px;
+      text-align: center;
+    }
+
+    #peer-room-mindmap .mindmap-detail {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      gap: calc(var(--font-size-base) * 0.75);
+    }
+
+    #peer-room-mindmap .detail-topline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--font-size-base) * 0.5);
+    }
+
+    #peer-room-mindmap .detail-index {
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #peer-room-mindmap .detail-source {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: calc(var(--font-size-base) * 0.35);
+    }
+
+    #peer-room-mindmap .detail-points {
+      display: grid;
+      gap: calc(var(--font-size-base) * 0.3);
+      margin: 0;
+      padding-left: calc(var(--font-size-base) * 1.15);
+    }
+
+    #peer-room-mindmap .mindmap-code {
+      max-width: 100%;
+      margin: 0;
+      padding: calc(var(--font-size-base) * 0.75);
+      overflow-x: auto;
+      border-radius: 8px;
+      background: var(--muted);
+      color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #peer-room-mindmap .mindmap-code code {
+      font: inherit;
+    }
+
+    @media (max-width: 640px) {
+      #peer-room-mindmap .mindmap-detail {
+        gap: calc(var(--font-size-base) * 0.6);
+      }
+    }
+  </style>
+
+  <div class="mindmap-heading">
+    <h1 id="peer-room-mindmap-title">PeerJS 房间 MVP 技术导图</h1>
+    <p class="text-small">选择技术节点，查看对应实现逻辑与关键代码。</p>
+  </div>
+
+  <div class="mindmap-canvas">
+    <div class="mindmap-root">
+      <span class="viz-badge">当前实现</span>
+      <h2>浏览器即房间</h2>
+      <p class="text-small">GitHub Pages 静态托管 · PeerJS Cloud 信令 · WebRTC DataChannel 同步</p>
+    </div>
+
+    <div class="viz-grid mindmap-branches" role="group" aria-label="技术节点">
+      <button class="btn viz-tile" type="button" data-node="build" aria-pressed="false">构建与部署</button>
+      <button class="btn viz-tile" type="button" data-node="room-id" aria-pressed="false">房间标识</button>
+      <button class="btn viz-tile" type="button" data-node="signaling" aria-pressed="false">PeerJS 建连</button>
+      <button class="btn viz-tile" type="button" data-node="host" aria-pressed="false">房主权威状态</button>
+      <button class="btn viz-tile" type="button" data-node="join" aria-pressed="false">参与者加入</button>
+      <button class="btn viz-tile" type="button" data-node="members" aria-pressed="false">成员同步</button>
+      <button class="btn viz-tile" type="button" data-node="lifecycle" aria-pressed="false">生命周期与异常</button>
+      <button class="btn viz-tile" type="button" data-node="next" aria-pressed="false">下一步扩展</button>
+    </div>
+  </div>
+
+  <article id="mindmap-detail-content" class="card mindmap-detail" aria-live="polite"></article>
+
+  <template id="detail-build">
+    <div class="detail-topline">
+      <span class="detail-index text-small">01 / 08</span>
+      <span class="viz-badge">构建链路</span>
+    </div>
+    <h2>开发服务器不等于生产部署</h2>
+    <p>开发时 Vite 直接读取 <code>src/</code>；生产时先构建成 <code>dist/</code>，GitHub Pages 只接收静态产物。</p>
+    <ul class="detail-points">
+      <li><code>npm run dev</code>：即时编译源码，不使用 <code>dist</code>。</li>
+      <li><code>npm run build</code>：生成 <code>dist/index.html</code> 与带哈希的 JS/CSS。</li>
+      <li>Actions 在云端运行 <code>npm ci</code> 和 <code>npm run build</code>，随后上传 <code>dist</code>。</li>
+      <li><code>node_modules</code> 只参与构建，不部署到 Pages。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>package.json</code><span>·</span><code>.github/workflows/deploy.yml</code></div>
+    <pre class="mindmap-code"><code>// 本地开发：Vite 开发服务器读取 src/
+npm run dev
+
+// 生产构建：生成可部署的 dist/
+npm run build
+
+# GitHub Actions 关键步骤
+- run: npm ci
+- run: npm run build
+- uses: actions/upload-pages-artifact@v3
+  with:
+    path: dist
+- uses: actions/deploy-pages@v4</code></pre>
+  </template>
+
+  <template id="detail-room-id">
+    <div class="detail-topline">
+      <span class="detail-index text-small">02 / 08</span>
+      <span class="viz-badge">标识生成</span>
+    </div>
+    <h2>房间号是随机能力凭证</h2>
+    <p>房间号使用 128 位浏览器加密随机数生成，并派生唯一的房主 Peer ID。邀请链接放在 URL hash 中，不依赖 IP 地址。</p>
+    <ul class="detail-points">
+      <li>32 位十六进制房间号具有足够低的碰撞概率。</li>
+      <li>持有房间号的人可以尝试加入房间，因此它相当于临时凭证。</li>
+      <li>Hash 路由适合 GitHub Pages，不需要服务器配置回退路由。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/lib/room.ts</code></div>
+    <pre class="mindmap-code"><code>export function randomHex(bytes: number): string {
+  const values = crypto.getRandomValues(new Uint8Array(bytes));
+  return Array.from(values, (value) =>
+    value.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+export function createRoomId(): string {
+  return randomHex(16);
+}
+
+export function createHostPeerId(roomId: string): string {
+  return `tripchallenge${roomId}`;
+}
+
+export function buildInviteUrl(roomId: string, currentUrl: string): string {
+  const url = new URL(currentUrl);
+  url.hash = `/join/${roomId}`;
+  return url.href;
+}</code></pre>
+  </template>
+
+  <template id="detail-signaling">
+    <div class="detail-topline">
+      <span class="detail-index text-small">03 / 08</span>
+      <span class="viz-badge">WebRTC</span>
+    </div>
+    <h2>信令负责介绍，DataChannel 负责同步</h2>
+    <p>PeerJS 先通过信令服务发现对方并交换 SDP/ICE，连接建立后，房间消息通过 WebRTC DataChannel 在浏览器之间传输。</p>
+    <ul class="detail-points">
+      <li>房主：<code>new Peer(hostPeerId)</code>，注册固定 Peer ID。</li>
+      <li>参与者：<code>new Peer()</code>，再连接房主 Peer ID。</li>
+      <li>使用可靠有序数据通道，成员快照和状态消息按顺序到达。</li>
+      <li>复杂 NAT 下可能需要 TURN 中继，但 MVP 目前只依赖 PeerJS 公共信令。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>// 房主
+const roomPeer = new Peer(hostPeerId);
+
+// 参与者
+const guestPeer = new Peer();
+
+const connection = guestPeer.connect(hostPeerId, {
+  reliable: true,
+});
+
+// 连接建立后，业务消息走 DataChannel
+connection.on("data", (raw: unknown) => {
+  const message = parseHostMessage(raw);
+  // ...
+});</code></pre>
+  </template>
+
+  <template id="detail-host">
+    <div class="detail-topline">
+      <span class="detail-index text-small">04 / 08</span>
+      <span class="viz-badge">状态模型</span>
+    </div>
+    <h2>房主是唯一状态源</h2>
+    <p>房间成员列表只由发起人浏览器维护。参与者不互相直接连接，所有状态都由房主通过星型拓扑广播。</p>
+    <ul class="detail-points">
+      <li>DataConnection 是“在线成员”的事实来源。</li>
+      <li>房主新增或删除连接后，更新成员数组并广播完整列表。</li>
+      <li>广播比每个客户端各自维护状态更简单，也不会产生并发冲突。</li>
+      <li>房主关闭页面后，所有 DataChannel 断开，房间自然结束。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>const guestConnections = new Map&lt;string, DataConnection&gt;();
+
+function send(connection: DataConnection, message: HostMessage) {
+  if (connection.open) {
+    connection.send(message);
+  }
+}
+
+function broadcast(message: HostMessage) {
+  for (const connection of guestConnections.values()) {
+    send(connection, message);
+  }
+}</code></pre>
+  </template>
+
+  <template id="detail-join">
+    <div class="detail-topline">
+      <span class="detail-index text-small">05 / 08</span>
+      <span class="viz-badge">连接握手</span>
+    </div>
+    <h2>加入房间：Hello 与 Snapshot</h2>
+    <p>连接建立后，参与者先发送颜色信息，房主再返回完整房间快照。新成员必须先获得快照，才能进入已连接状态。</p>
+    <ul class="detail-points">
+      <li>参与者 Peer ID 由 PeerJS 自动生成。</li>
+      <li><code>hello</code> 消息携带参与者头像颜色。</li>
+      <li><code>snapshot</code> 是加入时的全量状态。</li>
+      <li>12 秒内没有快照则显示连接超时错误。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>// 参与者
+connection.on("open", () => {
+  connection.send({ type: "hello", color });
+});
+
+// 接收房主快照
+if (message.type === "snapshot") {
+  state.roomId = message.roomId;
+  state.members = message.members;
+  state.status = "connected";
+}</code></pre>
+  </template>
+
+  <template id="detail-members">
+    <div class="detail-topline">
+      <span class="detail-index text-small">06 / 08</span>
+      <span class="viz-badge">状态广播</span>
+    </div>
+    <h2>新增成员与提示</h2>
+    <p>房主把新连接写入成员数组，发送给新成员快照，再把成员变化广播给所有人。其他参与者收到变化后显示“有人新进入房间”。</p>
+    <ul class="detail-points">
+      <li>成员 ID 直接使用 <code>connection.peer</code>。</li>
+      <li>颜色来自固定色板，每个浏览器随机选择。</li>
+      <li><code>joinedId</code> 让新成员自己不会重复弹出提示。</li>
+      <li>成员离开时同样广播最新成员数组。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>const member: Member = {
+  id: connection.peer,
+  role: "guest",
+  label: guestLabel(),
+  color: message.color,
+};
+
+state.members = [...state.members, member];
+
+send(connection, {
+  type: "snapshot",
+  roomId: state.roomId,
+  members: state.members,
+});
+
+broadcast({
+  type: "members-updated",
+  members: state.members,
+  joinedId: member.id,
+});
+
+showNotice("有人新进入房间");</code></pre>
+  </template>
+
+  <template id="detail-lifecycle">
+    <div class="detail-topline">
+      <span class="detail-index text-small">07 / 08</span>
+      <span class="viz-badge">清理</span>
+    </div>
+    <h2>房间结束与失效保护</h2>
+    <p>房主离开或数据通道关闭时，参与者收到结束状态。组件卸载时主动关闭连接并销毁 Peer，避免旧回调继续修改界面。</p>
+    <ul class="detail-points">
+      <li><code>sessionVersion</code> 用来忽略过期异步回调。</li>
+      <li>房主主动退出时先广播 <code>room-ended</code>。</li>
+      <li>直接关闭页面时依赖 DataChannel 的 close 事件。</li>
+      <li>PeerJS 的 <code>disconnected</code> 事件会尝试重新连接信令。</li>
+    </ul>
+    <div class="detail-source text-small"><span>文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>connection.on("close", () => {
+  if (
+    session === sessionVersion &amp;&amp;
+    (state.status === "joining" || state.status === "connected")
+  ) {
+    settle("ended", "发起人已关闭房间，本次房间已结束。");
+  }
+});
+
+function disposeTransport() {
+  for (const connection of guestConnections.values()) {
+    connection.close();
+  }
+  guestConnections.clear();
+
+  if (peer &amp;&amp; !peer.destroyed) {
+    peer.destroy();
+  }
+  peer = null;
+}</code></pre>
+  </template>
+
+  <template id="detail-next">
+    <div class="detail-topline">
+      <span class="detail-index text-small">08 / 08</span>
+      <span class="viz-badge">下一步</span>
+    </div>
+    <h2>地图、抽签与全员动效</h2>
+    <p>下一阶段不需要改变房间拓扑。地图只负责生成选择范围，房主计算一次最终结果，再广播同一个结果事件。</p>
+    <ul class="detail-points">
+      <li>各省市数据可以转换为候选目的地数组。</li>
+      <li>房主使用 <code>crypto.getRandomValues</code> 随机抽取一次。</li>
+      <li>参与者收到同一个 <code>draw-result</code> 后播放卡片和音效。</li>
+      <li>音效需要由用户首次点击解锁；动画时间可附带 <code>revealInMs</code>。</li>
+    </ul>
+    <div class="detail-source text-small"><span>规划文件</span><code>src/composables/usePeerRoom.ts</code></div>
+    <pre class="mindmap-code"><code>// 规划中的消息结构
+broadcast({
+  type: "draw-result",
+  revision: ++state.revision,
+  drawId: crypto.randomUUID(),
+  result: {
+    province,
+    city,
+    county,
+  },
+  revealInMs: 2000,
+});</code></pre>
+  </template>
+
+  <script>
+    (() => {
+      const root = document.getElementById("peer-room-mindmap");
+      if (!root) return;
+
+      const detail = root.querySelector("#mindmap-detail-content");
+      const buttons = Array.from(root.querySelectorAll("[data-node]"));
+      const templates = new Map(
+        buttons.map((button) => [
+          button.dataset.node,
+          root.querySelector(`#detail-${button.dataset.node}`),
+        ]),
+      );
+
+      const validKeys = new Set(buttons.map((button) => button.dataset.node));
+
+      function saveSelection(key) {
+        const host = window.openai;
+        if (!host || typeof host.setWidgetState !== "function") return;
+
+        const result = host.setWidgetState({
+          modelContent: { selectedMindmapNode: key },
+          privateContent: { selectedMindmapNode: key },
+        });
+
+        if (result && typeof result.catch === "function") {
+          result.catch(() => {});
+        }
+      }
+
+      function selectNode(key, persist = true) {
+        const template = templates.get(key);
+        if (!template || !detail) return;
+
+        detail.innerHTML = template.innerHTML;
+
+        for (const button of buttons) {
+          const selected = button.dataset.node === key;
+          button.classList.toggle("is-selected", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        }
+
+        if (persist) saveSelection(key);
+      }
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          const key = button.dataset.node;
+          if (key) selectNode(key);
+        });
+      }
+
+      const savedKey = window.openai?.widgetState?.selectedMindmapNode;
+      selectNode(validKeys.has(savedKey) ? savedKey : "build", false);
+
+      window.addEventListener("openai:set_globals", (event) => {
+        const nextKey = event.detail?.globals?.widgetState?.selectedMindmapNode;
+        if (validKeys.has(nextKey)) {
+          selectNode(nextKey, false);
+        }
+      });
+    })();
+  </script>
+</section>
