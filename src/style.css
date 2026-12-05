@@ -1,0 +1,814 @@
+:root {
+  font-family:
+    "PingFang SC",
+    "Microsoft YaHei",
+    "Noto Sans CJK SC",
+    system-ui,
+    sans-serif;
+  color: #25241f;
+  background: #f5f0e7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #f5f0e7;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% 16%, rgb(214 170 113 / 20%), transparent 28rem),
+    radial-gradient(circle at 88% 82%, rgb(92 126 103 / 18%), transparent 30rem),
+    #f5f0e7;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgb(63 111 84 / 32%);
+  outline-offset: 3px;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: fixed;
+  z-index: 0;
+  width: 22rem;
+  height: 22rem;
+  border: 1px solid rgb(65 73 53 / 10%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.app-shell::before {
+  top: -13rem;
+  right: -9rem;
+}
+
+.app-shell::after {
+  bottom: -16rem;
+  left: -8rem;
+}
+
+.landing,
+.room-page {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.landing {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  justify-content: center;
+  padding: 72px 0 64px;
+}
+
+.brand-mark {
+  display: flex;
+  width: 54px;
+  height: 54px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 40px;
+  padding: 12px;
+  border: 1px solid rgb(47 60 42 / 18%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 38%);
+}
+
+.brand-mark span {
+  display: block;
+  width: 6px;
+  border-radius: 999px;
+  background: #3f6f54;
+}
+
+.brand-mark span:nth-child(1) {
+  height: 11px;
+  opacity: 0.52;
+}
+
+.brand-mark span:nth-child(2) {
+  height: 21px;
+}
+
+.brand-mark span:nth-child(3) {
+  height: 16px;
+  opacity: 0.74;
+}
+
+.eyebrow,
+.card-kicker {
+  margin: 0;
+  color: #6e715f;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.landing h1,
+.room-content h1,
+.state-card h1 {
+  max-width: 850px;
+  margin: 20px 0 0;
+  color: #24281f;
+  font-family:
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    serif;
+  font-size: clamp(3.25rem, 8.4vw, 7.6rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+.landing h1 em,
+.room-content h1 em {
+  color: #3f6f54;
+  font-style: normal;
+}
+
+.lead {
+  max-width: 610px;
+  margin: 34px 0 0;
+  color: #666657;
+  font-size: clamp(1rem, 1.6vw, 1.16rem);
+  line-height: 1.8;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 44px;
+}
+
+.button {
+  min-height: 52px;
+  padding: 0 26px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    transform 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.button-primary {
+  color: #f9f5ed;
+  background: #2d4e3c;
+  box-shadow: 0 12px 30px rgb(45 78 60 / 18%);
+}
+
+.button-primary:hover {
+  background: #223e2f;
+  box-shadow: 0 15px 34px rgb(45 78 60 / 24%);
+}
+
+.button-secondary {
+  border-color: rgb(47 60 42 / 18%);
+  color: #34382c;
+  background: rgb(255 255 255 / 40%);
+}
+
+.button-secondary:hover {
+  border-color: rgb(47 60 42 / 32%);
+  background: rgb(255 255 255 / 72%);
+}
+
+.button.compact {
+  min-height: 46px;
+  margin-top: 28px;
+}
+
+.landing-note {
+  margin: 54px 0 0;
+  color: #858675;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.room-page {
+  min-height: 100vh;
+  padding: 32px 0 64px;
+}
+
+.room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 48px;
+}
+
+.back-button {
+  padding: 8px 0;
+  border: 0;
+  color: #5f6254;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.back-button span {
+  display: inline-block;
+  margin-right: 8px;
+  transition: transform 160ms ease;
+}
+
+.back-button:hover span {
+  transform: translateX(-4px);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 1px solid rgb(47 60 42 / 12%);
+  border-radius: 999px;
+  color: #5d6354;
+  background: rgb(255 255 255 / 42%);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-pill::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9b9c8d;
+  content: "";
+}
+
+.status-connected::before {
+  background: #4f8f6f;
+  box-shadow: 0 0 0 4px rgb(79 143 111 / 12%);
+}
+
+.status-error::before,
+.status-ended::before {
+  background: #b35c48;
+}
+
+.room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.82fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.room-content {
+  padding-top: 18px;
+}
+
+.room-content h1 {
+  font-size: clamp(2.8rem, 6vw, 5.9rem);
+}
+
+.room-lead {
+  max-width: 640px;
+  margin-top: 26px;
+}
+
+.invite-card,
+.guest-note,
+.members-card,
+.state-card,
+.join-dialog {
+  border: 1px solid rgb(47 60 42 / 10%);
+  background: rgb(255 253 248 / 76%);
+  box-shadow: 0 24px 70px rgb(70 65 47 / 8%);
+  backdrop-filter: blur(18px);
+}
+
+.invite-card {
+  margin-top: 46px;
+  padding: 24px;
+  border-radius: 26px;
+}
+
+.invite-heading,
+.members-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.invite-help {
+  margin: 7px 0 0;
+  color: #808172;
+  font-size: 0.86rem;
+}
+
+.host-badge,
+.you-badge,
+.member-count {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #45644f;
+  background: #eef2e7;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.invite-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.invite-input,
+.text-input {
+  width: 100%;
+  border: 1px solid rgb(47 60 42 / 14%);
+  border-radius: 16px;
+  color: #35382e;
+  background: rgb(247 244 237 / 88%);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.invite-input {
+  min-width: 0;
+  padding: 13px 15px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.invite-input:focus,
+.text-input:focus {
+  border-color: rgb(63 111 84 / 52%);
+  background: #fffdf9;
+  outline: none;
+}
+
+.copy-button {
+  min-height: 48px;
+  flex: none;
+  padding: 0 18px;
+  font-size: 0.84rem;
+}
+
+.room-code {
+  margin: 16px 0 0;
+  color: #89897a;
+  font-size: 0.76rem;
+}
+
+.room-code span {
+  margin-left: 8px;
+  color: #5f6254;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.guest-note {
+  display: flex;
+  gap: 15px;
+  margin-top: 46px;
+  padding: 22px 24px;
+  border-radius: 22px;
+}
+
+.note-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #4f8f6f;
+  box-shadow: 0 0 0 6px rgb(79 143 111 / 10%);
+}
+
+.guest-note strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.guest-note p {
+  margin: 6px 0 0;
+  color: #77796b;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.members-card {
+  padding: 24px;
+  border-radius: 28px;
+}
+
+.members-heading h2 {
+  margin: 6px 0 0;
+  font-family:
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    serif;
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+
+.member-list {
+  display: grid;
+  gap: 4px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgb(47 60 42 / 8%);
+}
+
+.member-avatar {
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 3px solid rgb(255 255 255 / 82%);
+  border-radius: 50%;
+  box-shadow: 0 5px 14px rgb(53 55 43 / 14%);
+}
+
+.member-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.member-copy strong {
+  overflow: hidden;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-copy small {
+  color: #898a7c;
+  font-size: 0.72rem;
+}
+
+.members-footnote {
+  margin: 22px 0 0;
+  color: #929285;
+  font-size: 0.72rem;
+  line-height: 1.65;
+}
+
+.state-card {
+  display: flex;
+  min-height: 420px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(30px, 6vw, 70px);
+  border-radius: 34px;
+}
+
+.state-card h1 {
+  margin-top: 12px;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+}
+
+.state-card > p:not(.eyebrow) {
+  max-width: 540px;
+  margin: 22px 0 0;
+  color: #747568;
+  line-height: 1.75;
+}
+
+.state-symbol {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 30px;
+  place-items: center;
+  border: 1px solid rgb(47 60 42 / 15%);
+  border-radius: 50%;
+  color: #47624f;
+  font-family:
+    "Songti SC",
+    "STSong",
+    serif;
+  font-size: 1.8rem;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 32px;
+  border: 2px solid rgb(63 111 84 / 14%);
+  border-top-color: #3f6f54;
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.toast {
+  position: fixed;
+  z-index: 20;
+  bottom: 28px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  color: #f9f5ed;
+  background: rgb(36 42 32 / 92%);
+  box-shadow: 0 16px 40px rgb(39 43 32 / 24%);
+  cursor: pointer;
+  transform: translateX(-50%);
+  backdrop-filter: blur(12px);
+}
+
+.toast-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e8c78d;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  background: rgb(33 37 29 / 38%);
+  backdrop-filter: blur(8px);
+}
+
+.join-dialog {
+  position: relative;
+  width: min(100%, 510px);
+  padding: 36px;
+  border-radius: 28px;
+  animation: dialog-in 180ms ease-out;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #727466;
+  background: rgb(47 60 42 / 6%);
+  cursor: pointer;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.join-dialog h2 {
+  margin: 10px 0 0;
+  font-family:
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    serif;
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.dialog-description {
+  margin: 12px 0 28px;
+  color: #7c7e70;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 9px;
+  color: #5d6053;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.text-input {
+  min-height: 52px;
+  padding: 0 15px;
+}
+
+.field-error {
+  margin: 10px 0 0;
+  color: #a34e3f;
+  font-size: 0.8rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.dialog-actions .button {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 0.86rem;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 12px);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@media (max-width: 820px) {
+  .landing,
+  .room-page {
+    width: min(100% - 32px, 680px);
+  }
+
+  .landing {
+    padding-top: 52px;
+  }
+
+  .landing h1 {
+    font-size: clamp(3.2rem, 15vw, 5.8rem);
+  }
+
+  .room-header {
+    margin-bottom: 28px;
+  }
+
+  .room-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .room-content {
+    padding-top: 0;
+  }
+
+  .room-content h1 {
+    font-size: clamp(2.7rem, 11vw, 4.6rem);
+  }
+}
+
+@media (max-width: 560px) {
+  .landing,
+  .room-page {
+    width: calc(100% - 28px);
+  }
+
+  .brand-mark {
+    margin-bottom: 30px;
+  }
+
+  .landing h1 {
+    font-size: clamp(3rem, 16vw, 4.8rem);
+  }
+
+  .landing-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-top: 34px;
+  }
+
+  .button {
+    width: 100%;
+  }
+
+  .landing-note {
+    margin-top: 38px;
+    line-height: 1.6;
+  }
+
+  .invite-card,
+  .members-card {
+    padding: 20px;
+    border-radius: 22px;
+  }
+
+  .invite-row {
+    flex-direction: column;
+  }
+
+  .invite-input {
+    min-height: 46px;
+  }
+
+  .copy-button {
+    width: 100%;
+  }
+
+  .state-card {
+    min-height: 380px;
+    border-radius: 26px;
+  }
+
+  .state-card h1 {
+    font-size: 2.6rem;
+  }
+
+  .join-dialog {
+    padding: 30px 22px 24px;
+    border-radius: 24px;
+  }
+
+  .dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
