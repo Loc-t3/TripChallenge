@@ -9,6 +9,19 @@ import {
   type RoomMode,
   type RoomStatus,
 } from "../lib/room";
+import {
+  createInitialTripState,
+  drawCity as transitionDrawCity,
+  drawCounty as transitionDrawCounty,
+  finishTrip as transitionFinishTrip,
+  parseTripState,
+  setTripScope as transitionSetTripScope,
+  undoCity as transitionUndoCity,
+  undoCounty as transitionUndoCounty,
+  type TripScope,
+  type TripState,
+  type TripTransition,
+} from "../lib/tripDraw";
 
 interface HelloMessage {
   type: "hello";
@@ -19,6 +32,7 @@ interface SnapshotMessage {
   type: "snapshot";
   roomId: string;
   members: Member[];
+  trip: TripState;
 }
 
 interface MembersUpdatedMessage {
@@ -27,12 +41,21 @@ interface MembersUpdatedMessage {
   joinedId?: string;
 }
 
+interface TripStateMessage {
+  type: "trip-state";
+  trip: TripState;
+}
+
 interface RoomEndedMessage {
   type: "room-ended";
   reason?: string;
 }
 
-type HostMessage = SnapshotMessage | MembersUpdatedMessage | RoomEndedMessage;
+type HostMessage =
+  | SnapshotMessage
+  | MembersUpdatedMessage
+  | TripStateMessage
+  | RoomEndedMessage;
 
 interface RoomState {
   status: RoomStatus;
@@ -40,6 +63,7 @@ interface RoomState {
   roomId: string;
   selfId: string;
   members: Member[];
+  trip: TripState;
   errorMessage: string;
   notice: string;
 }
@@ -50,6 +74,7 @@ const initialState = (): RoomState => ({
   roomId: "",
   selfId: "",
   members: [],
+  trip: createInitialTripState(),
   errorMessage: "",
   notice: "",
 });
@@ -94,8 +119,9 @@ function parseHostMessage(raw: unknown): HostMessage | null {
 
   if (raw.type === "snapshot" && typeof raw.roomId === "string") {
     const members = parseMembers(raw.members);
-    if (members) {
-      return { type: "snapshot", roomId: raw.roomId, members };
+    const trip = parseTripState(raw.trip);
+    if (members && trip) {
+      return { type: "snapshot", roomId: raw.roomId, members, trip };
     }
   }
 
@@ -110,6 +136,13 @@ function parseHostMessage(raw: unknown): HostMessage | null {
     }
   }
 
+  if (raw.type === "trip-state") {
+    const trip = parseTripState(raw.trip);
+    if (trip) {
+      return { type: "trip-state", trip };
+    }
+  }
+
   if (raw.type === "room-ended") {
     return {
       type: "room-ended",
@@ -120,6 +153,9 @@ function parseHostMessage(raw: unknown): HostMessage | null {
   return null;
 }
 
+function cloneTripForWire(trip: TripState): TripState {
+  return JSON.parse(JSON.stringify(trip)) as TripState;
+}
 function peerErrorMessage(error: unknown): string {
   const type =
     isRecord(error) && typeof error.type === "string" ? error.type : "";
@@ -230,6 +266,28 @@ export function usePeerRoom() {
     }
   }
 
+  function commitTrip(nextTrip: TripState) {
+    if (state.mode !== "host" || nextTrip.revision <= state.trip.revision) {
+      return;
+    }
+
+    state.trip = nextTrip;
+    broadcast({ type: "trip-state", trip: cloneTripForWire(nextTrip) });
+  }
+
+  function applyHostTransition(transition: TripTransition) {
+    if (state.mode !== "host" || state.status !== "connected") {
+      return;
+    }
+
+    if (transition.error) {
+      showNotice(transition.error);
+      return;
+    }
+
+    commitTrip(transition.state);
+  }
+
   function guestLabel(): string {
     const used = new Set(
       state.members
@@ -262,6 +320,7 @@ export function usePeerRoom() {
       type: "snapshot",
       roomId: state.roomId,
       members: state.members,
+      trip: cloneTripForWire(state.trip),
     });
     broadcast({
       type: "members-updated",
@@ -429,6 +488,7 @@ export function usePeerRoom() {
           }
           state.roomId = message.roomId;
           state.members = message.members;
+          state.trip = message.trip;
           state.status = "connected";
           return;
         }
@@ -439,6 +499,16 @@ export function usePeerRoom() {
             if (message.joinedId && message.joinedId !== state.selfId) {
               showNotice("有人新进入房间");
             }
+          }
+          return;
+        }
+
+        if (message.type === "trip-state") {
+          if (
+            state.status === "connected" &&
+            message.trip.revision >= state.trip.revision
+          ) {
+            state.trip = message.trip;
           }
           return;
         }
@@ -484,6 +554,32 @@ export function usePeerRoom() {
     });
   }
 
+  function updateTripScope(scope: TripScope) {
+    applyHostTransition(
+      transitionSetTripScope(state.trip, scope.mode, scope.provinceCodes),
+    );
+  }
+
+  function drawCity() {
+    applyHostTransition(transitionDrawCity(state.trip));
+  }
+
+  function drawCounty() {
+    applyHostTransition(transitionDrawCounty(state.trip));
+  }
+
+  function undoCity() {
+    applyHostTransition(transitionUndoCity(state.trip));
+  }
+
+  function undoCounty() {
+    applyHostTransition(transitionUndoCounty(state.trip));
+  }
+
+  function finishTrip() {
+    applyHostTransition(transitionFinishTrip(state.trip));
+  }
+
   function leaveRoom() {
     if (state.mode === "host") {
       broadcast({ type: "room-ended", reason: "发起人已关闭房间。" });
@@ -512,5 +608,11 @@ export function usePeerRoom() {
     joinRoom,
     leaveRoom,
     dismissNotice,
+    updateTripScope,
+    drawCity,
+    drawCounty,
+    undoCity,
+    undoCounty,
+    finishTrip,
   };
 }

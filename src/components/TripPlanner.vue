@@ -1,0 +1,282 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import ChinaProvinceMap from "./ChinaProvinceMap.vue";
+import TripResultCard from "./TripResultCard.vue";
+import { CHINA_PROVINCES } from "../lib/regions";
+import {
+  canUndoCity,
+  canUndoCounty,
+  type TripScope,
+  type TripSelectionMode,
+  type TripState,
+} from "../lib/tripDraw";
+
+const props = defineProps<{
+  trip: TripState;
+  isHost: boolean;
+}>();
+
+const emit = defineEmits<{
+  "update-scope": [scope: TripScope];
+  "draw-city": [];
+  "draw-county": [];
+  "undo-city": [];
+  "undo-county": [];
+  "finish-trip": [];
+}>();
+
+const isSelecting = computed(() => props.trip.phase === "selecting");
+const selectedProvinceCodes = computed(() => props.trip.scope.provinceCodes);
+const selectedProvinceCount = computed(() => selectedProvinceCodes.value.length);
+const mapInteractive = computed(
+  () =>
+    props.isHost &&
+    isSelecting.value &&
+    props.trip.scope.mode === "provinces",
+);
+const canDrawCity = computed(
+  () =>
+    props.trip.scope.mode === "nationwide" ||
+    selectedProvinceCodes.value.length > 0,
+);
+const cityCounties = computed(() => props.trip.city?.counties ?? []);
+const countySelection = computed(() => props.trip.county?.code ?? "");
+const cityUndoAvailable = computed(() => canUndoCity(props.trip));
+const countyUndoAvailable = computed(() => canUndoCounty(props.trip));
+
+const phaseLabel = computed(() => {
+  switch (props.trip.phase) {
+    case "selecting":
+      return "选择范围";
+    case "city-result":
+      return "城市结果";
+    case "county-result":
+      return "县区结果";
+    case "final":
+      return "最终目的地";
+  }
+});
+
+function setMode(mode: TripSelectionMode) {
+  if (!props.isHost || !isSelecting.value || mode === props.trip.scope.mode) {
+    return;
+  }
+
+  emit("update-scope", {
+    mode,
+    provinceCodes: [],
+  });
+}
+
+function toggleProvince(provinceCode: string) {
+  if (!props.isHost || !isSelecting.value) {
+    return;
+  }
+
+  const nextCodes = new Set(selectedProvinceCodes.value);
+  if (nextCodes.has(provinceCode)) {
+    nextCodes.delete(provinceCode);
+  } else {
+    nextCodes.add(provinceCode);
+  }
+
+  emit("update-scope", {
+    mode: "provinces",
+    provinceCodes: [...nextCodes],
+  });
+}
+
+function clearProvinces() {
+  if (!props.isHost || !isSelecting.value) {
+    return;
+  }
+
+  emit("update-scope", {
+    mode: "provinces",
+    provinceCodes: [],
+  });
+}
+
+function finishTrip() {
+  if (props.isHost) {
+    emit("finish-trip");
+  }
+}
+</script>
+
+<template>
+  <section class="planner-panel" aria-labelledby="planner-title">
+    <div class="planner-heading">
+      <div>
+        <p class="eyebrow">{{ phaseLabel }}</p>
+        <h2 id="planner-title">
+          {{ isSelecting ? "先把范围画出来。" : trip.city?.name }}
+        </h2>
+      </div>
+      <span class="planner-role">{{ isHost ? "房主操作" : "实时观看" }}</span>
+    </div>
+
+    <div v-if="isSelecting" class="scope-controls">
+      <div class="scope-switch" role="group" aria-label="抽取范围">
+        <button
+          class="scope-option"
+          :class="{ 'is-selected': trip.scope.mode === 'nationwide' }"
+          type="button"
+          :disabled="!isHost"
+          :aria-pressed="trip.scope.mode === 'nationwide'"
+          @click="setMode('nationwide')"
+        >
+          全国
+        </button>
+        <button
+          class="scope-option"
+          :class="{ 'is-selected': trip.scope.mode === 'provinces' }"
+          type="button"
+          :disabled="!isHost"
+          :aria-pressed="trip.scope.mode === 'provinces'"
+          @click="setMode('provinces')"
+        >
+          指定省份
+        </button>
+      </div>
+
+      <p class="scope-description">
+        {{
+          trip.scope.mode === "nationwide"
+            ? "从全国所有可抽取城市中随机选择。"
+            : selectedProvinceCount > 0
+              ? `已选择 ${selectedProvinceCount} 个省份，城市将在这些省份中随机产生。`
+              : "点击地图上的省份，或使用下方省份按钮进行多选。"
+        }}
+      </p>
+
+      <div v-if="trip.scope.mode === 'provinces'" class="scope-tools">
+        <span>{{ selectedProvinceCount }} 个省份</span>
+        <button
+          class="text-action"
+          type="button"
+          :disabled="!isHost || selectedProvinceCount === 0"
+          @click="clearProvinces"
+        >
+          清空
+        </button>
+      </div>
+    </div>
+
+    <ChinaProvinceMap
+      :provinces="CHINA_PROVINCES"
+      :selected-province-codes="selectedProvinceCodes"
+      :nationwide="trip.scope.mode === 'nationwide'"
+      :interactive="mapInteractive"
+      @toggle-province="toggleProvince"
+    />
+
+    <div v-if="isSelecting" class="planner-actions">
+      <template v-if="isHost">
+        <button
+          class="button button-primary"
+          type="button"
+          :disabled="!canDrawCity"
+          @click="emit('draw-city')"
+        >
+          抽取城市
+        </button>
+        <p v-if="!canDrawCity" class="action-hint">请至少选择一个省份。</p>
+      </template>
+      <p v-else class="guest-status">房主正在选择抽取范围，结果会实时同步到这里。</p>
+    </div>
+
+    <section
+      v-else-if="trip.phase === 'city-result' && trip.city"
+      class="draw-result-panel"
+      aria-live="polite"
+    >
+      <div class="draw-result-heading">
+        <p class="card-kicker">城市已抽出</p>
+        <h3>{{ trip.city.name }}</h3>
+        <p>{{ trip.city.provinceName }} · 下辖 {{ cityCounties.length }} 个县区</p>
+      </div>
+
+      <div class="county-heading">
+        <span>县区列表</span>
+        <span>{{ cityCounties.length }} 个</span>
+      </div>
+      <div class="county-grid">
+        <span
+          v-for="county in cityCounties"
+          :key="county.code"
+          class="county-chip"
+        >
+          {{ county.name }}
+        </span>
+      </div>
+
+      <div v-if="isHost" class="phase-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          :disabled="!cityUndoAvailable"
+          @click="emit('undo-city')"
+        >
+          {{ cityUndoAvailable ? "回溯城市" : "城市回溯已用" }}
+        </button>
+        <button class="button button-secondary" type="button" @click="finishTrip">
+          结束并生成卡片
+        </button>
+        <button
+          class="button button-primary"
+          type="button"
+          :disabled="cityCounties.length === 0"
+          @click="emit('draw-county')"
+        >
+          继续抽取县区
+        </button>
+      </div>
+      <p v-else class="guest-status">房主可以选择继续抽县区，或结束并生成最终卡片。</p>
+    </section>
+
+    <section
+      v-else-if="trip.phase === 'county-result' && trip.city && trip.county"
+      class="draw-result-panel"
+      aria-live="polite"
+    >
+      <div class="draw-result-heading">
+        <p class="card-kicker">县区已抽出</p>
+        <h3>{{ trip.county.name }}</h3>
+        <p>{{ trip.city.provinceName }} · {{ trip.city.name }}</p>
+      </div>
+
+      <div class="county-heading">
+        <span>本轮县区范围</span>
+        <span>{{ cityCounties.length }} 个</span>
+      </div>
+      <div class="county-grid">
+        <span
+          v-for="county in cityCounties"
+          :key="county.code"
+          class="county-chip"
+          :class="{ 'is-selected': county.code === countySelection }"
+        >
+          {{ county.name }}
+        </span>
+      </div>
+
+      <div v-if="isHost" class="phase-actions">
+        <button
+          class="button button-secondary"
+          type="button"
+          :disabled="!countyUndoAvailable"
+          @click="emit('undo-county')"
+        >
+          {{ countyUndoAvailable ? "回溯县区" : "县区回溯已用" }}
+        </button>
+        <button class="button button-primary" type="button" @click="finishTrip">
+          结束并生成卡片
+        </button>
+      </div>
+      <p v-else class="guest-status">房主正在确认最终目的地。</p>
+    </section>
+
+    <TripResultCard v-else-if="trip.phase === 'final'" :trip="trip" />
+  </section>
+</template>

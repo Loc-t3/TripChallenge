@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { usePeerRoom } from "./composables/usePeerRoom";
+import type { TripScope } from "./lib/tripDraw";
 import { buildInviteUrl, normalizeRoomId } from "./lib/room";
+
+const TripPlanner = defineAsyncComponent(() => import("./components/TripPlanner.vue"));
 
 const {
   state: roomState,
@@ -11,6 +14,12 @@ const {
   joinRoom: connectAsGuest,
   leaveRoom,
   dismissNotice,
+  updateTripScope,
+  drawCity,
+  drawCounty,
+  undoCity,
+  undoCounty,
+  finishTrip,
 } = usePeerRoom();
 
 const joinDialogOpen = ref(false);
@@ -88,6 +97,9 @@ function submitJoin() {
   connectAsGuest(roomId);
 }
 
+function handleTripScope(scope: TripScope) {
+  updateTripScope(scope);
+}
 function returnHome() {
   leaveRoom();
   joinDialogOpen.value = false;
@@ -236,15 +248,30 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div v-else-if="isConnected" class="room-layout">
+      <div v-else-if="isConnected" class="room-layout map-room-layout">
         <section class="room-content">
-          <p class="eyebrow">{{ roomState.mode === "host" ? "YOUR ROOM" : "ROOM CONNECTED" }}</p>
-          <h1>好友集合完毕，<br /><em>等待下一次出发。</em></h1>
-          <p class="lead room-lead">
-            {{ selfLabel }}。当前 MVP 已完成临时房间和在线成员同步，地图与随机目的地将在下一步接入。
-          </p>
+          <div class="room-intro">
+            <p class="eyebrow">{{ roomState.mode === "host" ? "YOUR ROOM" : "ROOM CONNECTED" }}</p>
+            <h1>选一个范围，<br /><em>把下一站交给随机。</em></h1>
+            <p class="lead room-lead">
+              {{ selfLabel }}。{{ roomState.mode === "host" ? "选择全国或指定省份，然后逐级抽取。" : "房主的范围选择与抽取结果会实时同步到这里。" }}
+            </p>
+          </div>
 
-          <section v-if="roomState.mode === 'host'" class="invite-card">
+          <TripPlanner
+            :trip="roomState.trip"
+            :is-host="roomState.mode === 'host'"
+            @update-scope="handleTripScope"
+            @draw-city="drawCity"
+            @draw-county="drawCounty"
+            @undo-city="undoCity"
+            @undo-county="undoCounty"
+            @finish-trip="finishTrip"
+          />
+        </section>
+
+        <aside class="room-sidebar">
+          <section v-if="roomState.mode === 'host'" class="invite-card sidebar-card">
             <div class="invite-heading">
               <div>
                 <p class="card-kicker">邀请链接</p>
@@ -270,42 +297,42 @@ onBeforeUnmount(() => {
             <p class="room-code">房间号 <span>{{ roomCode }}</span></p>
           </section>
 
-          <section v-else class="guest-note">
+          <section v-else class="guest-note sidebar-card">
             <span class="note-dot" aria-hidden="true"></span>
             <div>
               <strong>你已经进入房间</strong>
-              <p>新成员加入时，房间内会提示“有人新进入房间”。</p>
+              <p>地图由房主操作，你可以实时看到范围和抽取结果。</p>
             </div>
           </section>
-        </section>
 
-        <aside class="members-card" aria-labelledby="members-title">
-          <div class="members-heading">
-            <div>
-              <p class="card-kicker">此刻在线</p>
-              <h2 id="members-title">房间成员</h2>
+          <aside class="members-card" aria-labelledby="members-title">
+            <div class="members-heading">
+              <div>
+                <p class="card-kicker">此刻在线</p>
+                <h2 id="members-title">房间成员</h2>
+              </div>
+              <span class="member-count">{{ roomState.members.length }} 人</span>
             </div>
-            <span class="member-count">{{ roomState.members.length }} 人</span>
-          </div>
 
-          <ul class="member-list">
-            <li v-for="member in roomState.members" :key="member.id" class="member-item">
-              <span
-                class="member-avatar"
-                :style="{ backgroundColor: member.color }"
-                aria-hidden="true"
-              ></span>
-              <span class="member-copy">
-                <strong>{{ member.label }}</strong>
-                <small>{{ member.role === "host" ? "房间发起人" : "已连接参与者" }}</small>
-              </span>
-              <span v-if="member.id === roomState.selfId" class="you-badge">我</span>
-            </li>
-          </ul>
+            <ul class="member-list">
+              <li v-for="member in roomState.members" :key="member.id" class="member-item">
+                <span
+                  class="member-avatar"
+                  :style="{ backgroundColor: member.color }"
+                  aria-hidden="true"
+                ></span>
+                <span class="member-copy">
+                  <strong>{{ member.label }}</strong>
+                  <small>{{ member.role === "host" ? "房间发起人" : "已连接参与者" }}</small>
+                </span>
+                <span v-if="member.id === roomState.selfId" class="you-badge">我</span>
+              </li>
+            </ul>
 
-          <p class="members-footnote">
-            在线状态由发起人浏览器的实时连接决定，不代表账号登录状态。
-          </p>
+            <p class="members-footnote">
+              在线状态由发起人浏览器的实时连接决定，不代表账号登录状态。
+            </p>
+          </aside>
         </aside>
       </div>
     </section>
